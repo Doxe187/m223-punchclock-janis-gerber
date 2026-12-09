@@ -15,6 +15,9 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import ch.zli.m223.model.Entry;
 import ch.zli.m223.service.EntryService;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.PATCH;
+import jakarta.ws.rs.PathParam;
 
 @Path("/entries")
 @Tag(name = "Entries", description = "Handling of entries")
@@ -37,5 +40,21 @@ public class EntryController {
     public Entry create(Entry entry) {
        return entryService.createEntry(entry);
     }
+
+    @DELETE
+    @Path("/delete/{id}")
+    @Operation(summary = "Delete a entry.", description = "Delete a entry and returns nothing")
+    public void deleteEntry(@PathParam("id") Long id) {
+      entryService.deleteEntry(id);
+    }
+
+    @PATCH
+    @Path("/update/{id}")
+    @Operation
+    @Produces(MediaType.APPLICATION_JSON)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Entry updateEntry(@PathParam("id") Long id, Entry entry) {
+      return entryService.updateEntry(id, entry);
+    }  
 
 }

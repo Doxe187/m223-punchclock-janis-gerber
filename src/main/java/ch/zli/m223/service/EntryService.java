@@ -23,4 +23,21 @@ public class EntryService {
     public List<Entry> findAll() {
         return entryRepository.listAll();
     }
+
+    @Transactional
+    public void deleteEntry(Long id) {
+        entryRepository.deleteById(id);
+    }
+
+    @Transactional
+    public Entry updateEntry(Long id, Entry changes) {
+        Entry entry = entryRepository.findById(id);
+        if (changes.getCheckIn() != null) {
+            entry.setCheckIn(changes.getCheckIn());
+        }
+        if (changes.getCheckOut() != null) {
+            entry.setCheckOut(changes.getCheckOut());
+        }
+        return entry;
+    }
 }
