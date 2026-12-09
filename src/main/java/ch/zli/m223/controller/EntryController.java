@@ -13,8 +13,12 @@ import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
+import ch.zli.m223.dto.EntryDto;
+import ch.zli.m223.dto.EntryMapper;
 import ch.zli.m223.model.Entry;
 import ch.zli.m223.service.EntryService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.PathParam;
@@ -37,8 +41,9 @@ public class EntryController {
     @Produces(MediaType.APPLICATION_JSON)
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Creates a new entry.", description = "Creates a new entry and returns the newly added entry.")
-    public Entry create(Entry entry) {
-       return entryService.createEntry(entry);
+    public EntryDto create(@NotNull @Valid EntryDto dto) {
+       Entry entry = entryService.createEntry(EntryMapper.toEntity(dto));
+       return EntryMapper.toDto(entry);
     }
 
     @DELETE
@@ -53,8 +58,8 @@ public class EntryController {
     @Operation
     @Produces(MediaType.APPLICATION_JSON)
     @Consumes(MediaType.APPLICATION_JSON)
-    public Entry updateEntry(@PathParam("id") Long id, Entry entry) {
-      return entryService.updateEntry(id, entry);
-    }  
+    public Entry updateEntry(@PathParam("id") Long id, @NotNull @Valid EntryDto dto) {
+      return entryService.updateEntry(id, EntryMapper.toEntity(dto));
+    }
 
 }
