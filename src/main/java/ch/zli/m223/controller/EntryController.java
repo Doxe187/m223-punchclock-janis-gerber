@@ -42,14 +42,14 @@ public class EntryController {
     }
 
     @DELETE
-    @Path("/delete/{id}")
+    @Path("/{id}")
     @Operation(summary = "Delete a entry.", description = "Delete a entry and returns nothing")
     public void deleteEntry(@PathParam("id") Long id) {
       entryService.deleteEntry(id);
     }
 
     @PATCH
-    @Path("/update/{id}")
+    @Path("/{id}")
     @Operation
     @Produces(MediaType.APPLICATION_JSON)
     @Consumes(MediaType.APPLICATION_JSON)
