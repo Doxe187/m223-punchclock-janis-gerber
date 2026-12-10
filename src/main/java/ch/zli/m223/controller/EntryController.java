@@ -20,7 +20,7 @@ import ch.zli.m223.service.EntryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.DELETE;
-import jakarta.ws.rs.PATCH;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.PathParam;
 
 @Path("/entries")
@@ -33,8 +33,8 @@ public class EntryController {
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Index all Entries.", description = "Returns a list of all entries.")
-    public List<Entry> index() {
-        return entryService.findAll();
+    public List<EntryDto> index() {
+        return entryService.findAll().stream().map(EntryMapper::toDto).toList();
     }
 
     @POST
@@ -42,7 +42,8 @@ public class EntryController {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Creates a new entry.", description = "Creates a new entry and returns the newly added entry.")
     public EntryDto create(@NotNull @Valid EntryDto dto) {
-       Entry entry = entryService.createEntry(EntryMapper.toEntity(dto));
+       Entry entry = entryService.createEntry(
+           EntryMapper.toEntity(dto), dto.getCategoryId(), dto.getTagIds());
        return EntryMapper.toDto(entry);
     }
 
@@ -53,13 +54,14 @@ public class EntryController {
       entryService.deleteEntry(id);
     }
 
-    @PATCH
+    @PUT
     @Path("/{id}")
-    @Operation
+    @Operation(summary = "Updates an entry.", description = "Replaces an entry including its category and tags and returns the updated entry.")
     @Produces(MediaType.APPLICATION_JSON)
     @Consumes(MediaType.APPLICATION_JSON)
-    public Entry updateEntry(@PathParam("id") Long id, @NotNull @Valid EntryDto dto) {
-      return entryService.updateEntry(id, EntryMapper.toEntity(dto));
+    public EntryDto updateEntry(@PathParam("id") Long id, @NotNull @Valid EntryDto dto) {
+      Entry entry = entryService.updateEntry(
+          id, EntryMapper.toEntity(dto), dto.getCategoryId(), dto.getTagIds());
+      return EntryMapper.toDto(entry);
     }
-
 }

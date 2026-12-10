@@ -5,9 +5,23 @@ import jakarta.persistence.*;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 public class Entry {
+  @ManyToOne
+  @JoinColumn(name = "category_id")
+  private Category category;
+  
+  @ManyToMany
+  @JoinTable(
+    name = "entry_tag",
+    joinColumns = @JoinColumn (name = "entry_id" ),
+    inverseJoinColumns = @JoinColumn (name = "tag_id")
+  )
+  private Set<Tag> tags = new LinkedHashSet<>();
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Schema(readOnly = true)
@@ -41,5 +55,21 @@ public class Entry {
 
   public void setCheckOut(LocalDateTime checkOut) {
     this.checkOut = checkOut;
+  }
+
+  public Category getCategory() {
+    return category;
+  }
+
+  public void setCategory(Category category) {
+    this.category = category;
+  }
+
+  public Set<Tag> getTags() {
+    return tags;
+  }
+
+  public void setTags(Set<Tag> tags) {
+    this.tags = tags;
   }
 }
