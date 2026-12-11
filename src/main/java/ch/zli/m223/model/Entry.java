@@ -22,6 +22,10 @@ public class Entry {
   )
   private Set<Tag> tags = new LinkedHashSet<>();
 
+  @ManyToOne
+  @JoinColumn(name = "application_user_id")
+  private ApplicationUser applicationUser;
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Schema(readOnly = true)

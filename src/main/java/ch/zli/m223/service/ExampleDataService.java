@@ -11,9 +11,11 @@ import jakarta.transaction.Transactional;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+import ch.zli.m223.model.ApplicationUser;
 import ch.zli.m223.model.Category;
 import ch.zli.m223.model.Entry;
 import ch.zli.m223.model.Tag;
+import ch.zli.m223.repository.ApplicationUserRepository;
 import ch.zli.m223.repository.CategoryRepository;
 import ch.zli.m223.repository.EntryRepository;
 import ch.zli.m223.repository.TagRepository;
@@ -33,8 +35,12 @@ public class ExampleDataService {
     @Inject EntryRepository entryRepository;
     @Inject CategoryRepository categoryRepository;
     @Inject TagRepository tagRepository;
+    @Inject ApplicationUserRepository userRepository;
 
     public void seed() {
+        if (userRepository.count() == 0) {
+            createExampleUsers();
+        }
         if (entryRepository.count() > 0 || categoryRepository.count() > 0 || tagRepository.count() > 0) {
             return;
         }
@@ -60,6 +66,12 @@ public class ExampleDataService {
         // Entry without category and tags
         createEntry(LocalDateTime.of(2026, 12, 9, 9, 0), LocalDateTime.of(2026, 12, 9, 11, 0),
             null, Set.of());
+    }
+
+    @Transactional
+    public void createExampleUsers() {
+        userRepository.persist(new ApplicationUser("admin", "admin", "Admin"));
+        userRepository.persist(new ApplicationUser("user", "user", "User"));
     }
 
     private Category createCategory(String titel) {
